@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NorthLedger — UI/UX Wireframe · Identity v1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════
+       DESIGN TOKENS — NorthLedger Identity v1
+    ═══════════════════════════════════════════ */
+    :root {
+      /* Backgrounds */
+      --bg-base:     #070F1E;
+      --bg-surface:  #0C1829;
+      --bg-elevated: #112236;
+      --bg-sidebar:  #050D1A;
+      --bg-ticker:   #040A14;
+
+      /* Borders */
+      --border:       #1C3050;
+      --border-mid:   #243C60;
+      --border-strong:#2A4570;
+
+      /* Accent */
+      --gold:         #C8A84B;
+      --gold-dim:     rgba(200,168,75,0.12);
+      --gold-hover:   #E5C96A;
+
+      /* Semantic */
+      --positive:     #34D399;
+      --positive-bg:  rgba(52,211,153,0.10);
+      --negative:     #F87171;
+      --negative-bg:  rgba(248,113,113,0.10);
+      --warning:      #FBBF24;
+      --warning-bg:   rgba(251,191,36,0.10);
+      --info:         #60A5FA;
+      --info-bg:      rgba(96,165,250,0.10);
+
+      /* Text */
+      --t1: #E4ECF7;
+      --t2: #8BAAC8;
+      --t3: #4A6B8A;
+      --t4: #2A4060;
+
+      /* Typography */
+      --font-ui:   'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Shape — Bloomberg austere */
+      --radius: 0px;
+
+      /* Transitions */
+      --ease: 120ms ease;
+    }
+
+    /* ═══════════════════════════════════════════ RESET */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: var(--font-ui);
+      background: var(--bg-base);
+      color: var(--t1);
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: var(--font-ui); cursor: pointer; border: none; }
+
+    /* ═══════════════════════════════════════════
+       LAYOUT SHELL
+    ═══════════════════════════════════════════ */
+    .shell {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════════════════
+       SIDEBAR
+    ═══════════════════════════════════════════ */
+    .sidebar {
+      width: 224px;
+      min-width: 224px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .sidebar-logo {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
+
+    .logo-text-block { display: flex; flex-direction: column; }
+
+    .logo-name {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--t1);
+      line-height: 1;
+    }
+
+    .logo-tagline {
+      font-size: 9px;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .tenant-selector {
+      margin: 12px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color var(--ease);
+    }
+    .tenant-selector:hover { border-color: var(--border-strong); }
+
+    .tenant-name { font-size: 11px; font-weight: 600; color: var(--t1); }
+    .tenant-sub  { font-size: 9px;  color: var(--t3); margin-top: 2px; }
+
+    .nav-section { padding: 14px 0 4px; }
+
+    .nav-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--t4);
+      padding: 0 16px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      color: var(--t2);
+      cursor: pointer;
+      position: relative;
+      transition: color var(--ease), background var(--ease);
+    }
+    .nav-item:hover { background: var(--bg-elevated); color: var(--t1); }
+    .nav-item.active {
+      color: var(--gold);
+      background: var(--gold-dim);
+    }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--gold);
+    }
+    .nav-item .nav-badge {
+      margin-left: auto;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      background: var(--negative-bg);
+      color: var(--negative);
+      letter-spacing: 0.04em;
+    }
+    .nav-item .nav-badge-warn {
+      margin-left: auto;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .sidebar-spacer { flex: 1; }
+
+    .sidebar-user {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 12px; font-weight: 500; color: var(--t1); }
+    .user-role { font-size: 10px; color: var(--t3); }
+
+    /* ═══════════════════════════════════════════
+       MAIN COLUMN
+    ═══════════════════════════════════════════ */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       DATA TICKER — Bloomberg-style header bar
+    ═══════════════════════════════════════════ */
+    .ticker {
+      height: 26px;
+      background: var(--bg-ticker);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 20px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .tick-item { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .tick-lbl  { font-size: 9.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t3); }
+    .tick-val  { font-family: var(--font-mono); font-size: 11px; color: var(--t1); }
+    .tick-chg  { font-family: var(--font-mono); font-size: 10px; }
+    .tick-chg.up   { color: var(--positive); }
+    .tick-chg.down { color: var(--negative); }
+    .tick-chg.neu  { color: var(--t3); }
+    .vbar { width: 1px; height: 12px; background: var(--border-strong); flex-shrink: 0; }
+
+    /* ═══════════════════════════════════════════
+       TOPBAR
+    ═══════════════════════════════════════════ */
+    .topbar {
+      height: 44px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--t3); }
+    .breadcrumb-sep { color: var(--border-strong); }
+    .breadcrumb-current { color: var(--t1); font-weight: 500; }
+
+    .topbar-spacer { flex: 1; }
+
+    .period-group { display: flex; gap: 1px; background: var(--border); }
+    .period-btn {
+      padding: 4px 9px;
+      font-size: 10.5px;
+      font-weight: 500;
+      background: var(--bg-surface);
+      color: var(--t3);
+      letter-spacing: 0.04em;
+      transition: color var(--ease), background var(--ease);
+    }
+    .period-btn:hover { color: var(--t1); background: var(--bg-elevated); }
+    .period-btn.active { background: var(--gold-dim); color: var(--gold); }
+
+    .topbar-chip {
+      padding: 3px 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 11px;
+      color: var(--t2);
+    }
+    .topbar-chip.warn { border-color: var(--warning); color: var(--warning); }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--t2);
+      transition: border-color var(--ease), color var(--ease);
+    }
+    .icon-btn:hover { border-color: var(--border-strong); color: var(--t1); }
+
+    /* Tab switcher (wireframe mode) */
+    .tab-bar {
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      padding: 0 24px;
+      gap: 0;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+    }
+    .tab-item {
+      padding: 8px 16px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--t3);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color var(--ease), border-color var(--ease);
+    }
+    .tab-item:hover { color: var(--t1); }
+    .tab-item.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* ═══════════════════════════════════════════
+       CONTENT AREA
+    ═══════════════════════════════════════════ */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px 48px;
+    }
+
+    /* ─ PAGE HEADER ─ */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+    .page-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--t1);
+    }
+    .page-subtitle {
+      font-size: 11px;
+      color: var(--t3);
+      margin-top: 5px;
+    }
+    .page-actions { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+
+    /* ─ BUTTONS ─ */
+    .btn {
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: opacity var(--ease);
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: var(--gold); color: #070F1E; }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--t2);
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--t3);
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+
+    /* ─ BADGES ─ */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .bg-green  { background: var(--positive-bg);  color: var(--positive); }
+    .bg-red    { background: var(--negative-bg);  color: var(--negative); }
+    .bg-yellow { background: var(--warning-bg);   color: var(--warning);  }
+    .bg-blue   { background: var(--info-bg);       color: var(--info);     }
+    .bg-gold   { background: var(--gold-dim);      color: var(--gold);     }
+
+    /* ─ DIVIDER ─ */
+    .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+    /* ─ SECTION LABEL ─ */
+    .section-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--t3);
+      margin-bottom: 12px;
+    }
+
+    /* ═══════════════════════════════════════════
+       KPI GRID
+    ═══════════════════════════════════════════ */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--border-mid);
+    }
+    .kpi-card.kpi-pos::after { background: var(--positive); }
+    .kpi-card.kpi-neg::after { background: var(--negative); }
+    .kpi-card.kpi-warn::after { background: var(--warning); }
+    .kpi-card.kpi-gold::after { background: var(--gold); }
+
+    .kpi-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--t3);
+      margin-bottom: 11px;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--t1);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .kpi-trend {
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .kpi-trend.up   { color: var(--positive); }
+    .kpi-trend.down { color: var(--negative); }
+    .kpi-trend.warn { color: var(--warning);  }
+    .kpi-trend.neu  { color: var(--t3);       }
+    .kpi-sub {
+      font-size: 10px;
+      color: var(--t3);
+      margin-top: 6px;
+    }
+
+    /* ─ MINI METRICS STRIP (Bloomberg 6-cell) ─ */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .metric-cell {
+      background: var(--bg-surface);
+      padding: 11px 15px;
+    }
+    .metric-cell:hover { background: var(--bg-elevated); }
+    .metric-lbl {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--t3);
+      margin-bottom: 5px;
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--t1);
+    }
+    .metric-delta { font-size: 10px; margin-top: 3px; }
+
+    /* ═══════════════════════════════════════════
+       CHARTS ROW
+    ═══════════════════════════════════════════ */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+    }
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .chart-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--t2);
+    }
+    .legend { display: flex; gap: 14px; }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--t3);
+    }
+    .legend-dot { width: 8px; height: 8px; flex-shrink: 0; }
+
+    /* ═══════════════════════════════════════════
+       TABLE PANEL
+    ═══════════════════════════════════════════ */
+    .table-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .table-panel-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tbl-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--t2);
+    }
+    .tbl-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      padding: 9px 20px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--t3);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th.right, td.right { text-align: right; }
+    td {
+      padding: 11px 20px;
+      font-size: 12.5px;
+      border-bottom: 1px solid rgba(28,48,80,0.4);
+      color: var(--t1);
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--bg-elevated); }
+    td.mono { font-family: var(--font-mono); font-size: 12px; }
+    td.pos  { color: var(--positive); }
+    td.neg  { color: var(--negative); }
+    td.muted { color: var(--t3); font-size: 11px; }
+    td .cell-main { font-weight: 600; font-size: 12.5px; }
+    td .cell-sub  { font-size: 10px; color: var(--t3); margin-top: 2px; }
+
+    /* ═══════════════════════════════════════════
+       ALERTS PANEL
+    ═══════════════════════════════════════════ */
+    .alerts-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 0;
+      margin-bottom: 22px;
+    }
+    .alert-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .alert-row:last-child { border-bottom: none; }
+    .alert-icon {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+    .alert-msg { flex: 1; }
+    .alert-msg strong { font-weight: 600; }
+    .alert-time { font-size: 10px; color: var(--t3); white-space: nowrap; }
+
+    /* ═══════════════════════════════════════════
+       DESIGN SYSTEM VIEW
+    ═══════════════════════════════════════════ */
+    .ds-section { margin-bottom: 40px; }
+    .ds-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--t2);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .swatch {
+      height: 72px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px 10px;
+      gap: 2px;
+    }
+    .sw-name { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+    .sw-hex  { font-family: var(--font-mono); font-size: 9px; color: rgba(255,255,255,0.4); text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+
+    .typo-demo { background: var(--bg-surface); border: 1px solid var(--border); padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+    .type-row { display: flex; align-items: baseline; gap: 24px; padding-bottom: 14px; border-bottom: 1px solid rgba(28,48,80,0.3); }
+    .type-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .type-meta { width: 140px; flex-shrink: 0; }
+    .type-meta .tm-name { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t3); }
+    .type-meta .tm-spec { font-family: var(--font-mono); font-size: 9px; color: var(--t4); margin-top: 3px; }
+
+    .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .comp-card { background: var(--bg-surface); border: 1px solid var(--border); padding: 20px; }
+    .comp-label { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t3); margin-bottom: 12px; }
+    .comp-demo  { display: flex; flex-direction: column; gap: 8px; }
+
+    /* Input field */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--t2); }
+    .field-input {
+      padding: 7px 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--t1);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      outline: none;
+      transition: border-color var(--ease);
+    }
+    .field-input:focus { border-color: var(--gold); }
+    .field-input::placeholder { color: var(--t3); }
+
+    /* Select */
+    .field-select {
+      padding: 7px 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--t1);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    /* Toggle */
+    .toggle-wrap { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--t2); }
+    .toggle {
+      width: 34px;
+      height: 18px;
+      background: var(--gold);
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      cursor: pointer;
+    }
+    .toggle-knob { width: 14px; height: 14px; background: var(--bg-sidebar); margin-left: auto; }
+    .toggle.off { background: var(--border-strong); }
+    .toggle.off .toggle-knob { margin-left: 0; }
+
+    /* ═══════════════════════════════════════════
+       TREASURY VIEW (stub)
+    ═══════════════════════════════════════════ */
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .forecast-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+    }
+    .fc-period { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--t3); margin-bottom: 10px; }
+    .fc-val    { font-family: var(--font-mono); font-size: 22px; font-weight: 500; color: var(--t1); line-height: 1; }
+    .fc-sub    { font-size: 11px; color: var(--t3); margin-top: 6px; }
+    .fc-bar {
+      margin-top: 14px;
+      height: 4px;
+      background: var(--border);
+      position: relative;
+    }
+    .fc-bar-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: var(--gold);
+    }
+
+    /* Cashflow waterfall SVG container */
+    .waterfall-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    /* ═══════════════════════════════════════════
+       VIEW SWITCHING
+    ═══════════════════════════════════════════ */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--t4); }
+  </style>
+</head>
+
+<body>
+
+<!-- ═══ WIREFRAME NAV STRIP ═══ -->
+<div style="background:#020810; border-bottom:1px solid #0D1F38; padding:5px 16px; display:flex; align-items:center; gap:10px; flex-shrink:0;">
+  <span style="font-size:9px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#2A4570;">WIREFRAME</span>
+  <div style="width:1px;height:10px;background:#1C3050;"></div>
+  <span style="font-size:9px; color:#4A6B8A;">NorthLedger Identity v1 · Dark / Bloomberg + Airy / IBM Plex Sans / Gold #C8A84B</span>
+  <div style="flex:1;"></div>
+  <span style="font-size:9px; font-family:'IBM Plex Mono',monospace; color:#C8A84B;">26 avr. 2026</span>
+</div>
+
+<!-- ═══ SHELL ═══ -->
+<div class="shell">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <nav class="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <!-- Compass Rose SVG Icon -->
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- North point — gold, prominent -->
+        <polygon points="15,1 18.5,13 15,10.5 11.5,13" fill="#C8A84B"/>
+        <!-- South point -->
+        <polygon points="15,29 18.5,17 15,19.5 11.5,17" fill="#1C3050"/>
+        <!-- East point -->
+        <polygon points="29,15 17,11.5 19.5,15 17,18.5" fill="#1C3050"/>
+        <!-- West point -->
+        <polygon points="1,15 13,11.5 10.5,15 13,18.5" fill="#1C3050"/>
+        <!-- Center diamond -->
+        <rect x="13" y="13" width="4" height="4" transform="rotate(45 15 15)" fill="#C8A84B" opacity="0.9"/>
+      </svg>
+      <div class="logo-text-block">
+        <span class="logo-name">NorthLedger</span>
+        <span class="logo-tagline">DAF Suite · CA</span>
+      </div>
+    </div>
+
+    <!-- Tenant selector -->
+    <div class="tenant-selector">
+      <div>
+        <div class="tenant-name">Acme Inc. (QC)</div>
+        <div class="tenant-sub">Exercice 2026 · Entité principale</div>
+      </div>
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+        <path d="M2 4l3.5 3.5L9 4" stroke="#2A4570" stroke-width="1.4" stroke-linecap="square"/>
+      </svg>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-section">
+      <div class="nav-label">Vue globale</div>
+      <a class="nav-item active" onclick="switchView('dashboard', this)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <rect x="1" y="1" width="5" height="5" stroke="currentColor" stroke-width="1.3"/>
+          <rect x="8" y="1" width="5" height="5" stroke="currentColor" stroke-width="1.3"/>
+          <rect x="1" y="8" width="5" height="5" stroke="currentColor" stroke-width="1.3"/>
+          <rect x="8" y="8" width="5" height="5" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        Tableau de bord
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Opérations</div>
+      <a class="nav-item" onclick="switchView('treasury', this)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <rect x="1" y="3" width="12" height="9" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M1 6.5h12" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M5 9.5h4" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        Trésorerie
+      </a>
+      <a class="nav-item" onclick="switchView('ar', this)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 1h7l3 3v9H2z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M9 1v3h3M4.5 6h5M4.5 8.5h5M4.5 11h3" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        Clients (AR)
+      </a>
+      <a class="nav-item" onclick="switchView('ap', this)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 1h7l3 3v9H2z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M9 1v3h3M4.5 6h5M4.5 8.5h3" stroke="currentColor" stroke-width="1.3"/>
+          <circle cx="10.5" cy="10.5" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M10.5 9.5v1l.8.8" stroke="currentColor" stroke-width="1.1"/>
+        </svg>
+        Fournisseurs (AP)
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Analyse</div>
+      <a class="nav-item" onclick="switchView('reports', this)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 11L5 7l3 2 4-5" stroke="currentColor" stroke-width="1.3"/>
+          <line x1="2" y1="13" x2="12" y2="13" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        Rapports financiers
+      </a>
+      <a class="nav-item" onclick="switchView('consolidation', this)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <rect x="1" y="7" width="4" height="6" stroke="currentColor" stroke-width="1.3"/>
+          <rect x="5" y="4" width="4" height="9" stroke="currentColor" stroke-width="1.3"/>
+          <rect x="9" y="1" width="4" height="12" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        Consolidation
+      </a>
+      <a class="nav-item" onclick="switchView('budget', this)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M7 4v3.5l2.5 2" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        Budget & Prévisions
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Système</div>
+      <a class="nav-item" onclick="switchView('taxes', this)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M3 2l2 1 2-1 2 1 2-1v9l-2 1-2-1-2 1-2-1z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M5 5.5h4M5 8h2.5" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        Taxes &amp; Compliance
+        <span class="nav-badge">2</span>
+      </a>
+      <a class="nav-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <circle cx="7" cy="7" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M7 1v2M7 11v2M1 7h2M11 7h2M2.8 2.8l1.4 1.4M9.8 9.8l1.4 1.4M9.8 2.8l-1.4 1.4M4.2 9.8l-1.4 1.4" stroke="currentColor" stroke-width="1.1"/>
+        </svg>
+        Paramètres
+      </a>
+      <a class="nav-item" onclick="switchView('design-system', this)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <circle cx="4" cy="4" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+          <rect x="7.5" y="1.5" width="5" height="5" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M1 13l3-5 3 5z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M9 8.5l2 2-2 2" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M11 10.5H7.5" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        Design System
+        <span class="nav-badge" style="background:var(--gold-dim);color:var(--gold);">v1</span>
+      </a>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">FA</div>
+      <div>
+        <div class="user-name">Fares A.</div>
+        <div class="user-role">DAF · Admin</div>
+      </div>
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="margin-left:auto;color:var(--t4);">
+        <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M5 6.5h4M9 4.5l2 2-2 2" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </div>
+  </nav>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <div class="main">
+
+    <!-- Data Ticker -->
+    <div class="ticker">
+      <div class="tick-item">
+        <span class="tick-lbl">USD/CAD</span>
+        <span class="tick-val">1.3782</span>
+        <span class="tick-chg up">+0.12%</span>
+      </div>
+      <div class="vbar"></div>
+      <div class="tick-item">
+        <span class="tick-lbl">Taux directeur BdC</span>
+        <span class="tick-val">3.00%</span>
+        <span class="tick-chg neu">—</span>
+      </div>
+      <div class="vbar"></div>
+      <div class="tick-item">
+        <span class="tick-lbl">TPS/TVH</span>
+        <span class="tick-val">5.00%</span>
+        <span class="tick-chg neu">Fed. CA</span>
+      </div>
+      <div class="vbar"></div>
+      <div class="tick-item">
+        <span class="tick-lbl">TVQ QC</span>
+        <span class="tick-val">9.975%</span>
+        <span class="tick-chg neu">Québec</span>
+      </div>
+      <div class="vbar"></div>
+      <div class="tick-item">
+        <span class="tick-lbl">Remise TPS</span>
+        <span class="tick-val">04 mai 2026</span>
+        <span class="tick-chg down">Dans 8j</span>
+      </div>
+      <div class="vbar"></div>
+      <div class="tick-item">
+        <span class="tick-lbl">Flux net 30j</span>
+        <span class="tick-val">+$284,500</span>
+        <span class="tick-chg up">↑</span>
+      </div>
+      <div class="vbar"></div>
+      <div class="tick-item">
+        <span class="tick-lbl">DSO actuel</span>
+        <span class="tick-val">47j</span>
+        <span class="tick-chg down">+3j / obj</span>
+      </div>
+    </div>
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span>NorthLedger</span>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current" id="breadcrumb-label">Tableau de bord</span>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="period-group">
+        <button class="period-btn">T1</button>
+        <button class="period-btn">T2</button>
+        <button class="period-btn active">T3</button>
+        <button class="period-btn">T4</button>
+        <button class="period-btn">YTD</button>
+        <button class="period-btn">12M</button>
+      </div>
+      <div class="vbar" style="height:18px;"></div>
+      <div class="topbar-chip">Exercice <strong>2026</strong></div>
+      <div class="topbar-chip warn">⚠ 2 actions requises</div>
+      <button class="icon-btn" title="Notifications">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1.5c-2.5 0-4 1.7-4 4v3.5l-1 1H12l-1-1V5.5c0-2.3-1.5-4-4-4z" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M5.5 11.5c0 .8.7 1.5 1.5 1.5s1.5-.7 1.5-1.5" stroke="currentColor" stroke-width="1.2"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ═══ VIEWS ═══ -->
+
+    <!-- ▸ DASHBOARD -->
+    <div class="content view active" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Tableau de bord DAF</h1>
+          <p class="page-subtitle">Vue en temps réel · Acme Inc. (QC) · Mise à jour 26 avr. 2026, 14:32</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">↓ Exporter PDF</button>
+          <button class="btn btn-primary">+ Nouvelle écriture</button>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-pos">
+          <div class="kpi-lbl">Trésorerie nette</div>
+          <div class="kpi-val">$2,847,500</div>
+          <div class="kpi-trend up">↑ +12.4% vs mois précédent</div>
+          <div class="kpi-sub">CAD · Tous comptes consolidés</div>
+        </div>
+        <div class="kpi-card kpi-warn">
+          <div class="kpi-lbl">DSO — Délai recouvrement</div>
+          <div class="kpi-val">47 j</div>
+          <div class="kpi-trend warn">↑ +3j vs objectif de 44j</div>
+          <div class="kpi-sub">Clients actifs · Base AR</div>
+        </div>
+        <div class="kpi-card kpi-pos">
+          <div class="kpi-lbl">DPO — Délai paiement</div>
+          <div class="kpi-val">38 j</div>
+          <div class="kpi-trend up">↓ −2j vs mois précédent</div>
+          <div class="kpi-sub">Fournisseurs · Base AP</div>
+        </div>
+        <div class="kpi-card kpi-neg">
+          <div class="kpi-lbl">Créances &gt;90j</div>
+          <div class="kpi-val">$184,200</div>
+          <div class="kpi-trend down">↑ +$23K vs mois précédent</div>
+          <div class="kpi-sub">4 clients · Action requise</div>
+        </div>
+      </div>
+
+      <!-- Mini metrics strip (Bloomberg-style) -->
+      <div class="metrics-strip">
+        <div class="metric-cell">
+          <div class="metric-lbl">Revenus YTD</div>
+          <div class="metric-val">$4.2M</div>
+          <div class="metric-delta" style="color:var(--positive)">+8.3% vs budget</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Dépenses YTD</div>
+          <div class="metric-val">$3.1M</div>
+          <div class="metric-delta" style="color:var(--positive)">−2.1% vs budget</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Marge brute</div>
+          <div class="metric-val">26.2%</div>
+          <div class="metric-delta" style="color:var(--warning)">vs 28% objectif</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">TPS à remettre</div>
+          <div class="metric-val">$42,300</div>
+          <div class="metric-delta" style="color:var(--negative)">Échéance 04 mai</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Factures émises</div>
+          <div class="metric-val">147</div>
+          <div class="metric-delta" style="color:var(--t3)">Ce mois · AR</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Fx exposure</div>
+          <div class="metric-val">$380K</div>
+          <div class="metric-delta" style="color:var(--t3)">USD ouvert non couvert</div>
+        </div>
+      </div>
+
+      <!-- Alerts (priority strip) -->
+      <div class="alerts-panel">
+        <div class="table-panel-header">
+          <span class="tbl-title">Actions requises</span>
+          <span class="badge bg-red">2 urgentes</span>
+        </div>
+        <div class="alert-row">
+          <div class="alert-icon" style="background:var(--negative-bg);color:var(--negative);">!</div>
+          <div class="alert-msg">
+            <strong>Remise TPS/TVQ manquante</strong> — Période T1 2026 non déclarée. Revenu Québec : pénalité après le 04 mai.
+          </div>
+          <span class="badge bg-red">Urgent</span>
+          <span class="alert-time">Aujourd'hui</span>
+          <button class="btn btn-secondary" style="font-size:10px;padding:4px 9px;">Déclarer →</button>
+        </div>
+        <div class="alert-row">
+          <div class="alert-icon" style="background:var(--warning-bg);color:var(--warning);">⚑</div>
+          <div class="alert-msg">
+            <strong>Compte BMO ****1102</strong> — Synchronisation échouée depuis 2h28. Solde potentiellement obsolète.
+          </div>
+          <span class="badge bg-yellow">Attention</span>
+          <span class="alert-time">14h03</span>
+          <button class="btn btn-ghost">Relancer →</button>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <!-- AR Aging -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Aging Créances (AR)</span>
+            <div class="legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--positive)"></div>0–30j</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div>31–60j</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--negative)"></div>&gt;90j</div>
+            </div>
+          </div>
+          <svg width="100%" height="150" viewBox="0 0 440 150" preserveAspectRatio="none">
+            <!-- Grid lines -->
+            <line x1="30" y1="120" x2="440" y2="120" stroke="#1C3050" stroke-width="1"/>
+            <line x1="30" y1="88"  x2="440" y2="88"  stroke="#1C3050" stroke-width="0.5" stroke-dasharray="3,4"/>
+            <line x1="30" y1="56"  x2="440" y2="56"  stroke="#1C3050" stroke-width="0.5" stroke-dasharray="3,4"/>
+            <line x1="30" y1="24"  x2="440" y2="24"  stroke="#1C3050" stroke-width="0.5" stroke-dasharray="3,4"/>
+            <!-- Y labels -->
+            <text x="0"  y="124" fill="#2A4570" font-size="8" font-family="IBM Plex Mono">0</text>
+            <text x="0"  y="92"  fill="#2A4570" font-size="8" font-family="IBM Plex Mono">200k</text>
+            <text x="0"  y="60"  fill="#2A4570" font-size="8" font-family="IBM Plex Mono">400k</text>
+            <text x="0"  y="28"  fill="#2A4570" font-size="8" font-family="IBM Plex Mono">600k</text>
+            <!-- Month groups: Jan Fév Mar Avr Mai Jun -->
+            <!-- Jan -->
+            <rect x="45"  y="52" width="13" height="68" fill="#34D399" opacity="0.8"/>
+            <rect x="60"  y="88" width="13" height="32" fill="#FBBF24" opacity="0.8"/>
+            <rect x="75"  y="104" width="13" height="16" fill="#F87171" opacity="0.8"/>
+            <!-- Fév -->
+            <rect x="110" y="44" width="13" height="76" fill="#34D399" opacity="0.8"/>
+            <rect x="125" y="84" width="13" height="36" fill="#FBBF24" opacity="0.8"/>
+            <rect x="140" y="108" width="13" height="12" fill="#F87171" opacity="0.8"/>
+            <!-- Mar -->
+            <rect x="175" y="36" width="13" height="84" fill="#34D399" opacity="0.8"/>
+            <rect x="190" y="80" width="13" height="40" fill="#FBBF24" opacity="0.8"/>
+            <rect x="205" y="104" width="13" height="16" fill="#F87171" opacity="0.8"/>
+            <!-- Avr -->
+            <rect x="240" y="40" width="13" height="80" fill="#34D399" opacity="0.8"/>
+            <rect x="255" y="76" width="13" height="44" fill="#FBBF24" opacity="0.8"/>
+            <rect x="270" y="96" width="13" height="24" fill="#F87171" opacity="0.8"/>
+            <!-- Mai -->
+            <rect x="305" y="28" width="13" height="92" fill="#34D399" opacity="0.8"/>
+            <rect x="320" y="80" width="13" height="40" fill="#FBBF24" opacity="0.8"/>
+            <rect x="335" y="96" width="13" height="24" fill="#F87171" opacity="0.8"/>
+            <!-- Jun (partial) -->
+            <rect x="370" y="32" width="13" height="88" fill="#34D399" opacity="0.8"/>
+            <rect x="385" y="72" width="13" height="48" fill="#FBBF24" opacity="0.8"/>
+            <rect x="400" y="88" width="13" height="32" fill="#F87171" opacity="0.8"/>
+            <!-- X labels -->
+            <text x="68"  y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Jan</text>
+            <text x="133" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Fév</text>
+            <text x="198" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Mar</text>
+            <text x="263" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Avr</text>
+            <text x="328" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Mai</text>
+            <text x="393" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Jun</text>
+          </svg>
+        </div>
+
+        <!-- AP Aging -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Aging Fournisseurs (AP)</span>
+            <span class="badge bg-green">Sain</span>
+          </div>
+          <svg width="100%" height="150" viewBox="0 0 440 150" preserveAspectRatio="none">
+            <line x1="30" y1="120" x2="440" y2="120" stroke="#1C3050" stroke-width="1"/>
+            <line x1="30" y1="88"  x2="440" y2="88"  stroke="#1C3050" stroke-width="0.5" stroke-dasharray="3,4"/>
+            <line x1="30" y1="56"  x2="440" y2="56"  stroke="#1C3050" stroke-width="0.5" stroke-dasharray="3,4"/>
+            <line x1="30" y1="24"  x2="440" y2="24"  stroke="#1C3050" stroke-width="0.5" stroke-dasharray="3,4"/>
+            <text x="0"  y="124" fill="#2A4570" font-size="8" font-family="IBM Plex Mono">0</text>
+            <text x="0"  y="92"  fill="#2A4570" font-size="8" font-family="IBM Plex Mono">150k</text>
+            <text x="0"  y="60"  fill="#2A4570" font-size="8" font-family="IBM Plex Mono">300k</text>
+            <text x="0"  y="28"  fill="#2A4570" font-size="8" font-family="IBM Plex Mono">450k</text>
+            <!-- Grouped bars per month — gold theme -->
+            <rect x="45"  y="48" width="18" height="72" fill="#C8A84B" opacity="0.65"/>
+            <rect x="110" y="60" width="18" height="60" fill="#C8A84B" opacity="0.65"/>
+            <rect x="175" y="44" width="18" height="76" fill="#C8A84B" opacity="0.65"/>
+            <rect x="240" y="64" width="18" height="56" fill="#C8A84B" opacity="0.65"/>
+            <rect x="305" y="36" width="18" height="84" fill="#C8A84B" opacity="0.65"/>
+            <rect x="370" y="52" width="18" height="68" fill="#C8A84B" opacity="0.65"/>
+            <!-- One overdue bar -->
+            <rect x="255" y="112" width="5" height="8" fill="#F87171" opacity="0.9"/>
+            <text x="63"  y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Jan</text>
+            <text x="128" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Fév</text>
+            <text x="193" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Mar</text>
+            <text x="258" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Avr</text>
+            <text x="323" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Mai</text>
+            <text x="388" y="138" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Jun</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Treasury Table -->
+      <div class="table-panel">
+        <div class="table-panel-header">
+          <span class="tbl-title">Comptes bancaires</span>
+          <div class="tbl-meta">
+            <span style="color:var(--t3);font-size:11px;">Solde total consolidé</span>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--gold);font-weight:600;">$2,847,500 CAD</span>
+            <button class="btn btn-ghost">+ Rapprocher</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Institution</th>
+              <th>Compte</th>
+              <th>Devise</th>
+              <th class="right">Solde</th>
+              <th class="right">Équiv. CAD</th>
+              <th class="right">Flux 30j</th>
+              <th>Statut</th>
+              <th>Synchro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="cell-main">RBC Royal Bank</div>
+                <div class="cell-sub">Opérations principale</div>
+              </td>
+              <td class="mono muted">****4821</td>
+              <td><span class="badge bg-blue">CAD</span></td>
+              <td class="mono right pos">$1,482,300</td>
+              <td class="mono right">$1,482,300</td>
+              <td class="mono right pos">+$84,200</td>
+              <td><span class="badge bg-green">Actif</span></td>
+              <td class="muted">14h28</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cell-main">Desjardins</div>
+                <div class="cell-sub">Paie &amp; charges sociales</div>
+              </td>
+              <td class="mono muted">****7293</td>
+              <td><span class="badge bg-blue">CAD</span></td>
+              <td class="mono right pos">$892,100</td>
+              <td class="mono right">$892,100</td>
+              <td class="mono right neg">−$124,000</td>
+              <td><span class="badge bg-green">Actif</span></td>
+              <td class="muted">14h28</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cell-main">TD Bank</div>
+                <div class="cell-sub">Export USD — Clients US</div>
+              </td>
+              <td class="mono muted">****3847</td>
+              <td><span class="badge bg-yellow">USD</span></td>
+              <td class="mono right">$276,000 USD</td>
+              <td class="mono right">$380,500</td>
+              <td class="mono right pos">+$28,000</td>
+              <td><span class="badge bg-green">Actif</span></td>
+              <td class="muted">14h25</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cell-main">BMO</div>
+                <div class="cell-sub">Réserve &amp; investissements</div>
+              </td>
+              <td class="mono muted">****1102</td>
+              <td><span class="badge bg-blue">CAD</span></td>
+              <td class="mono right muted">$92,600</td>
+              <td class="mono right muted">$92,600</td>
+              <td class="mono right muted">—</td>
+              <td><span class="badge bg-yellow">Erreur synchro</span></td>
+              <td style="color:var(--negative);font-size:11px;">12h03 ⚠</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ▸ TREASURY VIEW -->
+    <div class="content view" id="view-treasury">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Trésorerie</h1>
+          <p class="page-subtitle">Prévisions de flux &amp; gestion multi-banques · CAD/USD</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary">↑ Importer OFX/CSV</button>
+          <button class="btn btn-primary">+ Rapprocher</button>
+        </div>
+      </div>
+
+      <!-- Forecast cards -->
+      <div class="forecast-grid">
+        <div class="forecast-card">
+          <div class="fc-period">Prévision 7 jours</div>
+          <div class="fc-val">$2,940,000</div>
+          <div class="fc-sub" style="color:var(--positive)">+$92,500 entrants prévus</div>
+          <div class="fc-bar"><div class="fc-bar-fill" style="width:78%"></div></div>
+        </div>
+        <div class="forecast-card">
+          <div class="fc-period">Prévision 30 jours</div>
+          <div class="fc-val">$3,120,000</div>
+          <div class="fc-sub" style="color:var(--positive)">+$272,500 net estimé</div>
+          <div class="fc-bar"><div class="fc-bar-fill" style="width:88%"></div></div>
+        </div>
+        <div class="forecast-card">
+          <div class="fc-period">Prévision 90 jours</div>
+          <div class="fc-val">$2,650,000</div>
+          <div class="fc-sub" style="color:var(--warning)">−$197,500 · Impact paie + TPS</div>
+          <div class="fc-bar"><div class="fc-bar-fill" style="width:60%;background:var(--warning)"></div></div>
+        </div>
+      </div>
+
+      <!-- Cashflow waterfall chart -->
+      <div class="waterfall-card">
+        <div class="chart-header">
+          <span class="chart-title">Flux de trésorerie — T3 2026 (juil.–sept.)</span>
+          <div style="display:flex;gap:10px;">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--positive)"></div>Entrants</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--negative)"></div>Sortants</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Solde net</div>
+          </div>
+        </div>
+        <svg width="100%" height="180" viewBox="0 0 700 180" preserveAspectRatio="none">
+          <!-- Grid -->
+          <line x1="60" y1="20" x2="700" y2="20" stroke="#1C3050" stroke-width="0.5" stroke-dasharray="3,4"/>
+          <line x1="60" y1="60" x2="700" y2="60" stroke="#1C3050" stroke-width="0.5" stroke-dasharray="3,4"/>
+          <line x1="60" y1="100" x2="700" y2="100" stroke="#1C3050" stroke-width="1"/>
+          <line x1="60" y1="140" x2="700" y2="140" stroke="#1C3050" stroke-width="0.5" stroke-dasharray="3,4"/>
+          <!-- Labels -->
+          <text x="0" y="24"  fill="#2A4570" font-size="8" font-family="IBM Plex Mono">+600k</text>
+          <text x="0" y="64"  fill="#2A4570" font-size="8" font-family="IBM Plex Mono">+300k</text>
+          <text x="0" y="104" fill="#2A4570" font-size="8" font-family="IBM Plex Mono">0</text>
+          <text x="0" y="144" fill="#2A4570" font-size="8" font-family="IBM Plex Mono">−300k</text>
+          <!-- Bars: Jul, Aoû, Sep — entrants (above), sortants (below), net line -->
+          <!-- Juil -->
+          <rect x="100" y="30"  width="60" height="70" fill="#34D399" opacity="0.7"/>
+          <rect x="100" y="100" width="60" height="50" fill="#F87171" opacity="0.7"/>
+          <text x="130" y="170" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Juillet</text>
+          <!-- Août -->
+          <rect x="250" y="24"  width="60" height="76" fill="#34D399" opacity="0.7"/>
+          <rect x="250" y="100" width="60" height="58" fill="#F87171" opacity="0.7"/>
+          <text x="280" y="170" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Août</text>
+          <!-- Sep -->
+          <rect x="400" y="38"  width="60" height="62" fill="#34D399" opacity="0.7"/>
+          <rect x="400" y="100" width="60" height="70" fill="#F87171" opacity="0.7"/>
+          <text x="430" y="170" fill="#2A4570" font-size="9" font-family="IBM Plex Sans" text-anchor="middle">Septembre</text>
+          <!-- Net bars (solde) -->
+          <rect x="165" y="80"  width="22" height="20" fill="#C8A84B" opacity="0.9"/>
+          <rect x="315" y="76"  width="22" height="24" fill="#C8A84B" opacity="0.9"/>
+          <rect x="465" y="92"  width="22" height="8"  fill="#C8A84B" opacity="0.9"/>
+          <text x="176" y="170" fill="#2A4570" font-size="8" font-family="IBM Plex Mono" text-anchor="middle">+$92k</text>
+          <text x="326" y="170" fill="#2A4570" font-size="8" font-family="IBM Plex Mono" text-anchor="middle">+$54k</text>
+          <text x="476" y="170" fill="#2A4570" font-size="8" font-family="IBM Plex Mono" text-anchor="middle">−$22k</text>
+        </svg>
+      </div>
+
+      <!-- Import zone placeholder -->
+      <div style="border:1px dashed var(--border-strong);padding:32px;text-align:center;color:var(--t3);font-size:12px;">
+        <div style="font-size:24px;margin-bottom:10px;color:var(--t4);">↑</div>
+        <div style="font-weight:600;color:var(--t2);margin-bottom:4px;">Importer des relevés bancaires</div>
+        <div>Formats supportés : OFX · CSV · QFX · MT940</div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-secondary" style="font-size:11px;padding:5px 14px;">Parcourir les fichiers</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ▸ AR / AP / REPORTS / CONSOLIDATION / BUDGET / TAXES stubs -->
+    <div class="content view" id="view-ar">
+      <div class="page-header">
+        <div><h1 class="page-title">Facturation clients (AR)</h1><p class="page-subtitle">Créances · Relances · Rapprochement paiements</p></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Nouvelle facture</button></div>
+      </div>
+      <div style="padding:40px;text-align:center;border:1px solid var(--border);background:var(--bg-surface);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--t3);text-transform:uppercase;margin-bottom:8px;">Module en construction</div>
+        <div style="font-size:13px;color:var(--t2);">Tableaux AR aging · relances auto · statuts paiement · export PDF</div>
+      </div>
+    </div>
+    <div class="content view" id="view-ap">
+      <div class="page-header">
+        <div><h1 class="page-title">Facturation fournisseurs (AP)</h1><p class="page-subtitle">Dettes · Échéances · Calendrier paiements</p></div>
+        <div class="page-actions"><button class="btn btn-primary">+ Saisir facture</button></div>
+      </div>
+      <div style="padding:40px;text-align:center;border:1px solid var(--border);background:var(--bg-surface);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--t3);text-transform:uppercase;margin-bottom:8px;">Module en construction</div>
+        <div style="font-size:13px;color:var(--t2);">AP aging · approbation · rapprochement bon de commande · DPO tracking</div>
+      </div>
+    </div>
+    <div class="content view" id="view-reports">
+      <div class="page-header">
+        <div><h1 class="page-title">Rapports financiers</h1><p class="page-subtitle">P&amp;L · Bilan · Flux de trésorerie · Export CRA / Revenu Québec</p></div>
+        <div class="page-actions"><button class="btn btn-secondary">↓ Export PDF</button><button class="btn btn-primary">Générer rapport</button></div>
+      </div>
+      <div style="padding:40px;text-align:center;border:1px solid var(--border);background:var(--bg-surface);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--t3);text-transform:uppercase;margin-bottom:8px;">Module en construction</div>
+        <div style="font-size:13px;color:var(--t2);">P&amp;L mensuel/trimestriel · comparatif budget-réel · drill-down par centre de coût</div>
+      </div>
+    </div>
+    <div class="content view" id="view-consolidation">
+      <div class="page-header">
+        <div><h1 class="page-title">Consolidation</h1><p class="page-subtitle">Multi-entités · Élimination intercos · Rapport groupe</p></div>
+        <div class="page-actions"><button class="btn btn-primary">Consolider T3 2026</button></div>
+      </div>
+      <div style="padding:40px;text-align:center;border:1px solid var(--border);background:var(--bg-surface);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--t3);text-transform:uppercase;margin-bottom:8px;">Module en construction</div>
+        <div style="font-size:13px;color:var(--t2);">Consolidation automatique · Acme Inc. (QC) + Acme ON Ltd + Holdings</div>
+      </div>
+    </div>
+    <div class="content view" id="view-budget">
+      <div class="page-header">
+        <div><h1 class="page-title">Budget &amp; Prévisions</h1><p class="page-subtitle">Budget annuel · Variance réel/budget · Rolling forecast</p></div>
+        <div class="page-actions"><button class="btn btn-primary">Mettre à jour forecast</button></div>
+      </div>
+      <div style="padding:40px;text-align:center;border:1px solid var(--border);background:var(--bg-surface);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--t3);text-transform:uppercase;margin-bottom:8px;">Module en construction</div>
+        <div style="font-size:13px;color:var(--t2);">Budget par ligne / département · variance tracking · scénarios</div>
+      </div>
+    </div>
+    <div class="content view" id="view-taxes">
+      <div class="page-header">
+        <div><h1 class="page-title">Taxes &amp; Compliance</h1><p class="page-subtitle">TPS 5% · TVQ 9.975% · TVH 13% (ON) · CTI/RTI · Déclarations CRA</p></div>
+        <div class="page-actions"><button class="btn btn-primary">Déclarer TPS T1 →</button></div>
+      </div>
+      <!-- Tax due alert -->
+      <div style="border:1px solid var(--negative);background:var(--negative-bg);padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px;font-size:12px;">
+        <span style="color:var(--negative);font-weight:700;">⚠ URGENT</span>
+        <span>Remise TPS/TVQ T1 2026 non soumise. Échéance ARC : <strong>4 mai 2026</strong>. Pénalité : 5% + 1%/mois.</span>
+        <button class="btn btn-primary" style="margin-left:auto;font-size:11px;padding:5px 12px;">Déclarer maintenant →</button>
+      </div>
+      <div style="padding:40px;text-align:center;border:1px solid var(--border);background:var(--bg-surface);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--t3);text-transform:uppercase;margin-bottom:8px;">Module</div>
+        <div style="font-size:13px;color:var(--t2);">Calcul auto TPS/TVQ/TVH · ventilation QC/ON · formulaires CRA &amp; Revenu Québec</div>
+      </div>
+    </div>
+
+    <!-- ▸ DESIGN SYSTEM VIEW -->
+    <div class="content view" id="view-design-system">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Design System</h1>
+          <p class="page-subtitle">NorthLedger Identity v1 · Dark Bloomberg · IBM Plex Sans · Or canadien</p>
+        </div>
+      </div>
+
+      <!-- Colours -->
+      <div class="ds-section">
+        <div class="ds-title">Couleurs — Tokens</div>
+        <div class="swatch-grid">
+          <div class="swatch" style="background:#070F1E"><span class="sw-name">bg-base</span><span class="sw-hex">#070F1E</span></div>
+          <div class="swatch" style="background:#0C1829"><span class="sw-name">bg-surface</span><span class="sw-hex">#0C1829</span></div>
+          <div class="swatch" style="background:#112236"><span class="sw-name">bg-elevated</span><span class="sw-hex">#112236</span></div>
+          <div class="swatch" style="background:#050D1A"><span class="sw-name">bg-sidebar</span><span class="sw-hex">#050D1A</span></div>
+          <div class="swatch" style="background:#1C3050"><span class="sw-name">border</span><span class="sw-hex">#1C3050</span></div>
+          <div class="swatch" style="background:#2A4570"><span class="sw-name">border-strong</span><span class="sw-hex">#2A4570</span></div>
+          <div class="swatch" style="background:#C8A84B"><span class="sw-name" style="color:#070F1E;">gold (accent)</span><span class="sw-hex" style="color:rgba(0,0,0,0.5);">#C8A84B</span></div>
+          <div class="swatch" style="background:#E5C96A"><span class="sw-name" style="color:#070F1E;">gold-hover</span><span class="sw-hex" style="color:rgba(0,0,0,0.5);">#E5C96A</span></div>
+          <div class="swatch" style="background:#34D399"><span class="sw-name" style="color:#070F1E;">positive</span><span class="sw-hex" style="color:rgba(0,0,0,0.5);">#34D399</span></div>
+          <div class="swatch" style="background:#F87171"><span class="sw-name">negative</span><span class="sw-hex">#F87171</span></div>
+          <div class="swatch" style="background:#FBBF24"><span class="sw-name" style="color:#070F1E;">warning</span><span class="sw-hex" style="color:rgba(0,0,0,0.5);">#FBBF24</span></div>
+          <div class="swatch" style="background:#60A5FA"><span class="sw-name" style="color:#070F1E;">info</span><span class="sw-hex" style="color:rgba(0,0,0,0.5);">#60A5FA</span></div>
+          <div class="swatch" style="background:#E4ECF7"><span class="sw-name" style="color:#070F1E;">text-1</span><span class="sw-hex" style="color:rgba(0,0,0,0.5);">#E4ECF7</span></div>
+          <div class="swatch" style="background:#8BAAC8"><span class="sw-name">text-2</span><span class="sw-hex">#8BAAC8</span></div>
+          <div class="swatch" style="background:#4A6B8A"><span class="sw-name">text-3</span><span class="sw-hex">#4A6B8A</span></div>
+          <div class="swatch" style="background:#2A4060"><span class="sw-name">text-4</span><span class="sw-hex">#2A4060</span></div>
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <div class="ds-section">
+        <div class="ds-title">Typographie — IBM Plex Sans + IBM Plex Mono</div>
+        <div class="typo-demo">
+          <div class="type-row">
+            <div class="type-meta"><div class="tm-name">Display</div><div class="tm-spec">32px / 700 / −0.03em</div></div>
+            <div style="font-size:32px;font-weight:700;letter-spacing:-0.03em;">Tableau de bord DAF</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><div class="tm-name">H1</div><div class="tm-spec">22px / 600 / −0.02em</div></div>
+            <div style="font-size:22px;font-weight:600;letter-spacing:-0.02em;">Trésorerie nette consolidée</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><div class="tm-name">H2</div><div class="tm-spec">16px / 600 / −0.01em</div></div>
+            <div style="font-size:16px;font-weight:600;letter-spacing:-0.01em;">Prévisions 30 jours</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><div class="tm-name">Label section</div><div class="tm-spec">9.5px / 700 / +0.14em / UC</div></div>
+            <div style="font-size:9.5px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--t3);">OPÉRATIONS · TRÉSORERIE</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><div class="tm-name">Body</div><div class="tm-spec">13px / 400</div></div>
+            <div style="font-size:13px;">Importation OFX/CSV · Rapprochement automatique · Prévisions multi-banques CAD/USD</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><div class="tm-name">Mono — Valeurs</div><div class="tm-spec">IBM Plex Mono / 24px / 500</div></div>
+            <div style="font-family:var(--font-mono);font-size:24px;font-weight:500;color:var(--t1);">$2,847,500 <span style="font-size:15px;color:var(--positive)">+12.4%</span></div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><div class="tm-name">Mono — Table</div><div class="tm-spec">IBM Plex Mono / 12px / 400</div></div>
+            <div style="font-family:var(--font-mono);font-size:12px;color:var(--t2);">****4821 &nbsp; $1,482,300 &nbsp; +$84,200</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Components -->
+      <div class="ds-section">
+        <div class="ds-title">Composants UI</div>
+        <div class="comp-grid">
+          <!-- Buttons -->
+          <div class="comp-card">
+            <div class="comp-label">Boutons</div>
+            <div class="comp-demo">
+              <button class="btn btn-primary">Action principale</button>
+              <button class="btn btn-secondary">Action secondaire</button>
+              <button class="btn btn-ghost">Action tertiaire</button>
+            </div>
+          </div>
+
+          <!-- Badges -->
+          <div class="comp-card">
+            <div class="comp-label">Badges statut</div>
+            <div class="comp-demo" style="flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span class="badge bg-green">Actif</span>
+              <span class="badge bg-red">Urgent</span>
+              <span class="badge bg-yellow">Attention</span>
+              <span class="badge bg-blue">CAD</span>
+              <span class="badge bg-gold">v1</span>
+            </div>
+          </div>
+
+          <!-- KPI mini -->
+          <div class="comp-card">
+            <div class="comp-label">Carte KPI</div>
+            <div class="kpi-card kpi-pos" style="margin:0;">
+              <div class="kpi-lbl">Métrique clé</div>
+              <div class="kpi-val">$284,500</div>
+              <div class="kpi-trend up">↑ +8.2% vs M-1</div>
+              <div class="kpi-sub">Source · contexte</div>
+            </div>
+          </div>
+
+          <!-- Input -->
+          <div class="comp-card">
+            <div class="comp-label">Saisie</div>
+            <div class="comp-demo">
+              <div class="field">
+                <label class="field-label">Montant</label>
+                <input class="field-input" type="text" placeholder="0,00 CAD" />
+              </div>
+              <div class="field">
+                <label class="field-label">Province</label>
+                <select class="field-select">
+                  <option>Québec (TPS + TVQ)</option>
+                  <option>Ontario (TVH)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toggle -->
+          <div class="comp-card">
+            <div class="comp-label">Contrôles</div>
+            <div class="comp-demo">
+              <div class="toggle-wrap"><div class="toggle"><div class="toggle-knob"></div></div>Mode consolidation</div>
+              <div class="toggle-wrap"><div class="toggle off"><div class="toggle-knob"></div></div>Alertes SMS</div>
+            </div>
+          </div>
+
+          <!-- Logo showcase -->
+          <div class="comp-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;">
+            <svg width="42" height="42" viewBox="0 0 30 30" fill="none">
+              <polygon points="15,1 18.5,13 15,10.5 11.5,13" fill="#C8A84B"/>
+              <polygon points="15,29 18.5,17 15,19.5 11.5,17" fill="#1C3050"/>
+              <polygon points="29,15 17,11.5 19.5,15 17,18.5" fill="#1C3050"/>
+              <polygon points="1,15 13,11.5 10.5,15 13,18.5" fill="#1C3050"/>
+              <rect x="13" y="13" width="4" height="4" transform="rotate(45 15 15)" fill="#C8A84B" opacity="0.9"/>
+            </svg>
+            <div style="text-align:center;">
+              <div style="font-size:15px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;">NorthLedger</div>
+              <div style="font-size:9px;color:var(--gold);letter-spacing:0.14em;text-transform:uppercase;margin-top:4px;">DAF Suite · CA</div>
+            </div>
+            <div class="comp-label" style="margin:0;">Logo — Boussole polaire + Wordmark</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+  const views = {
+    'dashboard':     { label: 'Tableau de bord',          id: 'view-dashboard' },
+    'treasury':      { label: 'Trésorerie',               id: 'view-treasury' },
+    'ar':            { label: 'Clients (AR)',              id: 'view-ar' },
+    'ap':            { label: 'Fournisseurs (AP)',         id: 'view-ap' },
+    'reports':       { label: 'Rapports financiers',      id: 'view-reports' },
+    'consolidation': { label: 'Consolidation',            id: 'view-consolidation' },
+    'budget':        { label: 'Budget & Prévisions',      id: 'view-budget' },
+    'taxes':         { label: 'Taxes & Compliance',       id: 'view-taxes' },
+    'design-system': { label: 'Design System',            id: 'view-design-system' },
+  };
+
+  function switchView(key, el) {
+    // Hide all views
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    // Show target
+    const cfg = views[key];
+    if (cfg) {
+      document.getElementById(cfg.id).classList.add('active');
+      document.getElementById('breadcrumb-label').textContent = cfg.label;
+    }
+    // Update nav active state
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+
+  // Period buttons
+  document.querySelectorAll('.period-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
