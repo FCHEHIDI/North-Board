@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── NorthLedger Design Tokens v1 ─────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --bg-base:       #070F1E;
+  --bg-surface:    #0C1829;
+  --bg-elevated:   #112236;
+  --bg-sidebar:    #050D1A;
+  --bg-ticker:     #040A14;
+
+  /* Borders */
+  --border:        #1C3050;
+  --border-mid:    #243C60;
+  --border-strong: #2A4570;
+
+  /* Gold accent */
+  --gold:          #C8A84B;
+  --gold-dim:      rgba(200, 168, 75, 0.12);
+  --gold-hover:    #E5C96A;
+
+  /* Semantic status */
+  --positive:      #34D399;
+  --positive-bg:   rgba(52, 211, 153, 0.10);
+  --negative:      #F87171;
+  --negative-bg:   rgba(248, 113, 113, 0.10);
+  --warning:       #FBBF24;
+  --warning-bg:    rgba(251, 191, 36, 0.10);
+  --info:          #60A5FA;
+  --info-bg:       rgba(96, 165, 250, 0.10);
+
+  /* Text hierarchy */
+  --t1:            #E4ECF7;
+  --t2:            #8BAAC8;
+  --t3:            #4A6B8A;
+  --t4:            #2A4060;
+
+  /* Typography (populated by next/font variables) */
+  --font-sans:     'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:     'IBM Plex Mono', monospace;
+}
+
+/* ─── Base reset ──────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--t1);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Thin scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar          { width: 5px; height: 5px; }
+::-webkit-scrollbar-track    { background: var(--bg-base); }
+::-webkit-scrollbar-thumb    { background: var(--border-strong); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--t4); }
+
+/* ─── DataTicker scroll animation ───────────────────────────────────── */
+@keyframes ticker-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-track {
+  display: flex;
+  align-items: center;
+  animation: ticker-scroll 60s linear infinite;
+  will-change: transform;
+  white-space: nowrap;
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
