@@ -1,0 +1,102 @@
+services:
+  # ── PostgreSQL (write DB) ───────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: northledger-postgres
+    environment:
+      POSTGRES_USER: northledger
+      POSTGRES_PASSWORD: northledger
+      POSTGRES_DB: northledger
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U northledger"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── ClickHouse (analytics / read model) ────────────────────────────────────
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.5-alpine
+    container_name: northledger-clickhouse
+    ports:
+      - "8123:8123"  # HTTP interface
+      - "9000:9000"  # Native protocol
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis Streams (event bus) ───────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: northledger-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Backend (FastAPI) ───────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      target: deps  # Use deps stage in dev — hot reload via volume
+    container_name: northledger-backend
+    environment:
+      ENVIRONMENT: development
+      SECRET_KEY: dev-secret-key-change-in-production-32chars
+      DATABASE_URL: postgresql+asyncpg://northledger:northledger@postgres:5432/northledger
+      REDIS_URL: redis://redis:6379/0
+      CLICKHOUSE_HOST: clickhouse
+      LOG_LEVEL: DEBUG
+      CORS_ORIGINS: '["http://localhost:3003","http://localhost:3000"]'
+    ports:
+      - "8010:8000"
+    volumes:
+      - ./backend:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      start_period: 10s
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ── Frontend (Next.js) ──────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      target: deps
+    container_name: northledger-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules  # Prevent host node_modules from overwriting
+    command: npm run dev
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  clickhouse_data:
+  redis_data:
